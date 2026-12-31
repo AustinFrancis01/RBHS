@@ -1,5 +1,5 @@
 --!strict
--- ZoneA: X -125 to 0. Buildings and hiding spots will be added here.
+-- ZoneA: from MIN_X to the divider. Buildings and hiding spots will be added here.
 
 local MapConfig = require(script.Parent.Parent.MapConfig)
 

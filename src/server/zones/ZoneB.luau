@@ -1,5 +1,5 @@
 --!strict
--- ZoneB: X 0 to 125. Buildings and hiding spots will be added here.
+-- ZoneB: from the divider to MAX_X. Buildings and hiding spots will be added here.
 
 local MapConfig = require(script.Parent.Parent.MapConfig)
 

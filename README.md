@@ -17,16 +17,16 @@ All dimensions are in studs.
 
 | Item | Dimensions |
 | --- | --- |
-| Playing area | X -125 to 125 (about 70 m), Z -90 to 90 (about 50 m) |
+| Playing area | X -200 to 200 (about 112 m), Z -110 to 110 (about 62 m) |
 | Floor surface | Y 0 |
-| ZoneA | X -125 to 0 |
-| ZoneB | X 0 to 125 |
+| ZoneA | X -200 to 0 |
+| ZoneB | X 0 to 200 |
 | Divider wall | On X 0, 2 thick, 30 tall |
-| Divider doorways | Two, each 12 wide and open to the top, centered at Z -45 and Z 45 (45 from the nearest boundary wall) |
-| Spawn | Invisible, 12 x 12, centered at X 62.5, Z 0 in ZoneB |
+| Divider doorways | Two, each 12 wide and open to the top, centered at Z -55 and Z 55 (55 from the nearest boundary wall) |
+| Spawn | Invisible, 12 x 12, centered at X 100, Z 0 in ZoneB |
 | Boundary wall | 30 tall, 2 thick, just outside the playing area |
 
-The dimensions are set in `src/server/MapConfig.luau`.
+The dimensions are set in `src/server/MapConfig.luau`. Edit that file on disk, not in Studio: Rojo syncs from the files to Studio. The doorway and spawn positions are calculated from the map size.
 
 ## Layout
 

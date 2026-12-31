@@ -11,11 +11,11 @@ Roblox hide-and-seek game. Luau, synced to Studio with Rojo.
 
 ## Map dimensions (studs)
 
-- Playing area: X -125 to 125 (about 70 m), Z -90 to 90 (about 50 m). Floor surface at Y 0.
-- ZoneA: X -125 to 0. ZoneB: X 0 to 125.
+- Playing area: X -200 to 200 (about 112 m), Z -110 to 110 (about 62 m). Floor surface at Y 0.
+- ZoneA: X -200 to 0. ZoneB: X 0 to 200.
 - Divider wall: centered on X 0, 2 thick, 30 tall, so it takes 1 stud from each zone.
-- Divider doorways: two, each 12 wide and open to the top, centered at Z -45 (Z -51 to -39) and Z 45 (Z 39 to 51). Each center is 45 from the nearest boundary wall.
-- Spawn: invisible, 12 x 12, centered at X 62.5, Z 0 in ZoneB. Keep at least one spawn, or players land on top of the divider.
+- Divider doorways: two, each 12 wide and open to the top, centered at Z -55 (Z -61 to -49) and Z 55 (Z 49 to 61). Calculated in `MapConfig`: each center is a quarter of the map's depth from the nearest boundary wall.
+- Spawn: invisible, 12 x 12, at the center of ZoneB (X 100, Z 0), calculated in `MapConfig`. Keep at least one spawn, or players land on top of the divider.
 - Boundary wall: 30 tall, 2 thick, just outside the playing area.
 - Zone floors are 1 thick (top at Y 0) and sit on a 4-thick base floor.
 
