@@ -1,77 +1,41 @@
 --!strict
--- Builds the base floor and walls, then has each zone build its own contents.
+-- Builds the replica of 3220 Lowell Dr: grass ground, then each zone, then the spawn
+-- (just outside the porte-cochere) and invisible walls around the site.
 
 local Workspace = game:GetService("Workspace")
 
+local Builder = require(script.Parent.Builder)
 local MapConfig = require(script.Parent.MapConfig)
-local ZoneA = require(script.Parent.zones.ZoneA)
-local ZoneB = require(script.Parent.zones.ZoneB)
+local Palette = require(script.Parent.Palette)
+local Cars = require(script.Parent.zones.Cars)
+local Church = require(script.Parent.zones.Church)
+local Interior = require(script.Parent.zones.Interior)
+local Landscape = require(script.Parent.zones.Landscape)
+local Outbuilding = require(script.Parent.zones.Outbuilding)
+local ParkingLot = require(script.Parent.zones.ParkingLot)
 
-local WALL_COLOR = Color3.fromRGB(99, 95, 98)
-local BASE_COLOR = Color3.fromRGB(70, 70, 70)
-
-local function createFolder(name: string, parent: Instance): Folder
-	local folder = Instance.new("Folder")
-	folder.Name = name
-	folder.Parent = parent
-	return folder
+local function buildGround(parent: Instance)
+	local g = MapConfig.GROUND_PX
+	Builder.slab(parent, "Ground", g.minX, g.minY, g.maxX, g.maxY, -4, 0, Palette.GRASS, Enum.Material.Grass)
 end
 
-local function createBlock(name: string, min: Vector3, max: Vector3, color: Color3, parent: Instance)
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Anchored = true
-	part.Size = max - min
-	part.Position = (min + max) / 2
-	part.Color = color
-	part.Material = Enum.Material.Concrete
-	part.TopSurface = Enum.SurfaceType.Smooth
-	part.BottomSurface = Enum.SurfaceType.Smooth
-	part.Parent = parent
-end
-
-local function buildBaseFloor(parent: Instance)
-	-- Sits under the zone floors, whose top surfaces are at FLOOR_Y.
-	local top = MapConfig.FLOOR_Y - MapConfig.ZONE_FLOOR_THICKNESS
-	createBlock(
-		"BaseFloor",
-		Vector3.new(MapConfig.MIN_X, top - MapConfig.BASE_FLOOR_THICKNESS, MapConfig.MIN_Z),
-		Vector3.new(MapConfig.MAX_X, top, MapConfig.MAX_Z),
-		BASE_COLOR,
-		parent
-	)
-end
-
-local function buildWalls(parent: Instance)
-	local minX, maxX = MapConfig.MIN_X, MapConfig.MAX_X
-	local minZ, maxZ = MapConfig.MIN_Z, MapConfig.MAX_Z
-	local thickness = MapConfig.WALL_THICKNESS
-	local bottom = MapConfig.FLOOR_Y
-	local top = bottom + MapConfig.WALL_HEIGHT
-
-	local function wall(name: string, x0: number, x1: number, z0: number, z1: number)
-		createBlock(name, Vector3.new(x0, bottom, z0), Vector3.new(x1, top, z1), WALL_COLOR, parent)
+local function buildBoundary(parent: Instance)
+	local b = MapConfig.BOUNDARY_PX
+	local top = MapConfig.BOUNDARY_HEIGHT_FT
+	local t = 2 -- px
+	local invisible: Builder.Opts = { transparency = 1, shadow = false }
+	local walls = {
+		{ b.minX - t, b.minY - t, b.maxX + t, b.minY },
+		{ b.minX - t, b.maxY, b.maxX + t, b.maxY + t },
+		{ b.minX - t, b.minY, b.minX, b.maxY },
+		{ b.maxX, b.minY, b.maxX + t, b.maxY },
+	}
+	for _, w in walls do
+		Builder.slab(parent, "Boundary", w[1], w[2], w[3], w[4], 0, top, Palette.GRASS, Enum.Material.SmoothPlastic, invisible)
 	end
-
-	-- Boundary walls stand just outside the rectangle, so the full area is playable.
-	wall("BoundaryWest", minX - thickness, minX, minZ - thickness, maxZ + thickness)
-	wall("BoundaryEast", maxX, maxX + thickness, minZ - thickness, maxZ + thickness)
-	wall("BoundaryNorth", minX, maxX, minZ - thickness, minZ)
-	wall("BoundarySouth", minX, maxX, maxZ, maxZ + thickness)
-
-	-- The divider is centered on DIVIDER_X, with a gap at each doorway.
-	local dividerMin = MapConfig.DIVIDER_X - thickness / 2
-	local dividerMax = MapConfig.DIVIDER_X + thickness / 2
-	local halfOpening = MapConfig.OPENING_WIDTH / 2
-	local segmentStart = minZ
-	for index, centerZ in MapConfig.OPENING_CENTERS_Z do
-		wall(`Divider{index}`, dividerMin, dividerMax, segmentStart, centerZ - halfOpening)
-		segmentStart = centerZ + halfOpening
-	end
-	wall(`Divider{#MapConfig.OPENING_CENTERS_Z + 1}`, dividerMin, dividerMax, segmentStart, maxZ)
 end
 
--- Without a SpawnLocation, Roblox drops players at the origin, on top of the divider.
+-- Without a SpawnLocation, Roblox drops players at the origin.
 local function buildSpawn(parent: Instance)
 	local spawnLocation = Instance.new("SpawnLocation")
 	spawnLocation.Name = "Spawn"
@@ -79,13 +43,24 @@ local function buildSpawn(parent: Instance)
 	spawnLocation.CanCollide = false
 	spawnLocation.Transparency = 1
 	spawnLocation.Size = Vector3.new(MapConfig.SPAWN_SIZE, 1, MapConfig.SPAWN_SIZE)
-	spawnLocation.Position = Vector3.new(MapConfig.SPAWN_X, MapConfig.FLOOR_Y + 0.5, MapConfig.SPAWN_Z)
+	spawnLocation.Position = Builder.p(MapConfig.SPAWN_PX.X, MapConfig.SPAWN_PX.Y) + Vector3.new(0, 0.7, 0)
 	spawnLocation.Parent = parent
 end
 
-local map = createFolder("Map", Workspace)
-buildBaseFloor(map)
-buildWalls(createFolder("Walls", map))
-ZoneA.build(createFolder("ZoneA", map))
-ZoneB.build(createFolder("ZoneB", map))
+local existing = Workspace:FindFirstChild("Map")
+if existing then
+	existing:Destroy()
+end
+
+local map = Instance.new("Folder")
+map.Name = "Map"
+buildGround(map)
+ParkingLot.build(Builder.folder("ParkingLot", map))
+Church.build(Builder.folder("Church", map))
+Interior.build(Builder.folder("Interior", map))
+Outbuilding.build(Builder.folder("Outbuilding", map))
+Landscape.build(Builder.folder("Landscape", map))
+Cars.build(Builder.folder("Cars", map))
+buildBoundary(Builder.folder("Boundary", map))
 buildSpawn(map)
+map.Parent = Workspace
